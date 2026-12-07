@@ -1,17 +1,16 @@
 {
-  "name": "Умный Дневник",
-  "short_name": "Дневник",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
-  "icons": [
-    {
-      "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+"name": "Умный Дневник",
+"short_name": "Дневник",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"background_color": "#090d16",
+"theme_color": "#090d16",
+"icons": [
+{
+"src": "icon.png?v=3",
+"sizes": "2048x2048",
+"purpose": "any"
+}
+]
 }
