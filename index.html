@@ -2913,16 +2913,25 @@
             if (activeHwDetailId) renderHwDetailModal();
         }
         function copyHw(id) { const hw = state.homework.find(h => h.id === id); if (hw) copyToClipboard(`${hw.subject}: ${hw.text}`, 'ДЗ скопировано'); }
-        function deleteHw(id) {
-            state.homework = state.homework.filter(h => h.id !== id);
-            saveState();
-            renderAll();
-            updateStatusAndBellBar();
-            if (activeDetailSubject) renderSubjectDetailBody();
-            if (activeDayViewDateStr) renderDayViewModal();
-            if (activeHwDetailId === id) closeHwDetailModal();
-            showToast('ДЗ удалено');
-        }
+     function hwKey(date, subject, text) {
+         return `${String(date || '').trim()}|${norm(subject)}|${norm(text)}`;
+     }
+     function deleteHw(id) {
+         const target = state.homework.find(h => h.id === id);
+         if (target) {
+             if (!Array.isArray(state.deletedHw)) state.deletedHw = [];
+             const k = hwKey(target.date, target.subject, target.text);
+             if (!state.deletedHw.includes(k)) state.deletedHw.push(k);
+         }
+         state.homework = state.homework.filter(h => h.id !== id);
+         saveState();
+         renderAll();
+         updateStatusAndBellBar();
+         if (activeDetailSubject) renderSubjectDetailBody();
+         if (activeDayViewDateStr) renderDayViewModal();
+         if (activeHwDetailId === id) closeHwDetailModal();
+         showToast('ДЗ удалено навсегда');
+     }
         function openAddHomeworkModal(preSubj = '', preDate = '', editId = '') {
             const sel = document.getElementById('hw-subject');
             const subjs = getAllSubjects();
@@ -3999,6 +4008,7 @@
             if (Array.isArray(payload.homework)) {
                 payload.homework.forEach(item => {
                     if (!item || !item.date || !item.subject || !item.text) return;
+                    if (Array.isArray(state.deletedHw) && state.deletedHw.includes(hwKey(date, subject, text))) return;
                     const date = String(item.date).trim(), subject = String(item.subject).trim(), text = String(item.text).trim();
                     const attachments = Array.isArray(item.attachments) ? item.attachments.filter(a => a && a.url).map(a => ({ name: String(a.name || 'Файл'), url: String(a.url) })) : [];
                     const ex = state.homework.find(h => h.date === date && norm(h.subject) === norm(subject) && norm(h.text) === norm(text));
